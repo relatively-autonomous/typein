@@ -14,6 +14,8 @@ from typein.text import load_script
 from typein.scene import TypeInScene
 
 PROJECT = load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "project.toml"))
+PROJECT.apply_text_overrides()
+
 LINES = [line for kind, line in load_script(PROJECT.script) if kind == "text"]
 
 
