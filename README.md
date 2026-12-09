@@ -55,8 +55,8 @@ Manim's pieces go to `media/videos/<scene>/1080p30/`; the assembled master
 goes to `media/videos/<project>/`. The silent master is `<Name>.mp4`; the final
 video is `<Name>-music.mp4`.
 
-The repo ships the exact environment used for the examples in `.mamba/`, which
-is not committed. If you have it, run everything with its interpreter:
+The workspace used for the examples has a bundled environment in `.mamba/`
+(not committed). If you have it, run everything with its interpreter:
 
 ```bash
 PY=./.mamba/envs/.menv/bin/python

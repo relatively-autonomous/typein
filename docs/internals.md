@@ -124,6 +124,12 @@ FaithE (74), fire (tail). Fitted total 12120 frames / 6:44.
 **demo2** — 183 script lines (171 screens + cues), 95 BPM, 148-beat loop,
 `fade 1.0`. The only project using diagram cues; `CUE_SLOW 3.0`.
 
+The frame counts above describe the pieces currently in `media/`. A fresh render
+can land a piece a pulse either side of these numbers: Manim quantises every
+animation to frames and `min_hold` only guarantees the cut is on a beat. The
+invariant is the grid, not the exact total. The existing masters were rendered
+with the pieces that are on disk, so re-assembling reproduces their lengths.
+
 ## Pitfalls that have actually bitten
 
 1. **Do not pass `-ql`/`-qm`/`-qh`.** Resolution and frame are set in
