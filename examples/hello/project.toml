@@ -20,7 +20,7 @@ scene = "hello.py:Essay"
 scenes = ["Essay"]
 
 [assembly]
-master = "media/videos/hello/1080p30/Essay.mp4"
+master = "media/videos/hello/Essay.mp4"
 pieces = [
   { scene = "Essay", bpm = 95.0 },
 ]

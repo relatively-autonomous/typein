@@ -87,9 +87,14 @@ screen only re-renders that screen's animation.
 Outputs:
 
 ```
-media/videos/my_essay/1080p30/Essay.mp4         # silent master
-media/videos/my_essay/1080p30/Essay-music.mp4   # final
+media/videos/my_essay/Essay.mp4         # silent master
+media/videos/my_essay/Essay-music.mp4   # final
+media/videos/my_essay/1080p30/          # Manim's per-animation pieces
 ```
+
+The master lives outside the scene directory on purpose: assembly must never
+write over an input piece. If `[assembly] master` points at a path in
+`[render] scene_dir`, `typein render` refuses to run.
 
 ## Previewing
 

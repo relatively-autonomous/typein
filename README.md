@@ -51,8 +51,9 @@ python -m typein check  projects/my-essay
 python -m typein render projects/my-essay
 ```
 
-Outputs go to `media/videos/<scene>/1080p30/`. The silent master is
-`<Name>.mp4`; the final video is `<Name>-music.mp4`.
+Manim's pieces go to `media/videos/<scene>/1080p30/`; the assembled master
+goes to `media/videos/<project>/`. The silent master is `<Name>.mp4`; the final
+video is `<Name>-music.mp4`.
 
 The repo ships the exact environment used for the examples in `.mamba/`, which
 is not committed. If you have it, run everything with its interpreter:

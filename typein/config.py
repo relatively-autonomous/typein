@@ -208,7 +208,7 @@ scene = "{slug_underscore}.py:Essay"
 scenes = ["Essay"]
 
 [assembly]
-master = "media/videos/{slug_underscore}/1080p30/Essay.mp4"
+master = "media/videos/{slug_underscore}/Essay.mp4"
 pieces = [
   {{ scene = "Essay", bpm = 95.0 }},
 ]

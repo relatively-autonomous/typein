@@ -232,7 +232,9 @@ def fit_pieces(project: Project, pieces: list[Piece], out_dir: Path) -> Path:
                 if cur > want:
                     vf = f"trim=end_frame={want},setpts=PTS-STARTPTS"
                 else:
-                    extra = (want - cur) / fps
+                    # tpad's stop_duration can undershoot by a frame or two;
+                    # pad slightly long and let -frames:v cap the result.
+                    extra = (want - cur + 2) / fps
                     vf = f"tpad=stop_mode=clone:stop_duration={extra:.4f}"
                 print(f"  fit     {piece.path.name} {cur} -> {want} frames")
                 run([
@@ -269,6 +271,12 @@ def build(project: Project, force: bool = False, skip_scenes: bool = False) -> P
     if not skip_scenes:
         render_scenes(project, force=force)
     pieces = expand(project)
+    clashes = [p for p in pieces if p.path.resolve() == project.master.resolve()]
+    if clashes:
+        raise ValueError(
+            f"{project.slug}: master path is also an input piece ({clashes[0].path}); "
+            "move [assembly] master outside [render] scene_dir"
+        )
     fit_plan(project, pieces)
     render_stills(project, pieces)
     out_dir = project.master.parent
