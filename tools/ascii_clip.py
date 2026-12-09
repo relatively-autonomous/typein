@@ -31,8 +31,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import pixel_text  # noqa: E402
-from ascii_stage import (  # noqa: E402
+from typein import pixel_text  # noqa: E402
+from typein.ascii_stage import (  # noqa: E402
     COLS,
     FPS,
     ROWS,
@@ -122,13 +122,13 @@ def main(argv=None) -> int:
 
     if args.effect in ("salesman", "rag", "intro", "coffee"):
         if args.effect == "salesman":
-            import sales_scene as S
+            from typein.clips import sales as S
         elif args.effect == "rag":
-            import sales_rag_scene as S
+            from typein.clips import sales_rag as S
         elif args.effect == "coffee":
-            import coffee_scene as S
+            from typein.clips import coffee as S
         else:
-            import intro_scene as S
+            from typein.clips import intro as S
 
         raster = Raster(S.COLS, S.ROWS, block_hash=args.block_hash)
         n_frames = S.TOTAL_FRAMES
@@ -167,7 +167,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.effect == "salesman":
-        import sales_scene as S
+        from typein.clips import sales as S
 
         raster = Raster(S.COLS, S.ROWS, block_hash=args.block_hash)
         n_frames = S.TOTAL_FRAMES

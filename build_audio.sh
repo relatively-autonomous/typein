@@ -1,30 +1,33 @@
 #!/usr/bin/env bash
-# Music bed for the legal-semantics video.
+# Music bed: loop (or A/B splice) a track and mux it onto a silent master.
 #
-#   ./build_audio.sh [video.mp4] [audio.mp3]
+#   ./build_audio.sh video.mp4 [track.mp3]
 #
-# Measured from the track (spectral-flux comb search over the full decode):
-#   95.0 BPM -> beat 0.631579s, bar 2.526316s
-#   beat grid: t = -0.032 + k*beat
+# Usually called by `python -m typein audio <project>` with the project's
+# [audio] values; the environment variables are the interface:
 #
-# The track's own ending fades to silence by 93.0s, and its opening rises from
-# silence at 0.0s. So the natural loop is the whole file trimmed to a whole
-# number of beats:
+#   BPM          grid tempo the video was cut on
+#   BEATS        whole beats in the loop window
+#   TRACK        source file (or the second argument)
+#   FADE         tail fade, seconds
+#   PADMS        silence prepended inside the loop window (phase align)
+#   PASSES       loop passes; default = enough to cover the video
+#   OVERLAP      crossfade the loop into its next pass, seconds; must be a
+#                whole number of beats so onsets stay on the cut grid
+#   SPLIT        seconds; enables the A/B splice below
+#   TRACK_B      second track, played from SPLIT to the end
+#   PADMS_B      its own phase pad
+#   OUT          output path (default: <video>-music.mp4)
 #
-#   LOOP = track[0.000 .. 93.474]   = 148 beats = exactly 37 bars
-#
-# Because 93.474 is an exact multiple of the beat, the grid is continuous across
-# every repeat, and because both ends of that window are silent, the seam is
-# silence-to-silence: no click, and no crossfade (crossfading two copies of the
-# same music measured ~2.6x RMS cancellation at the join, and any overlap that
-# isn't a whole bar drags the phrasing).
-#
-# Every loop therefore replays the file from 0:00.
+# No crossfade is the default: a loop whose window begins and ends in silence
+# is seamless, and blending offset copies of the same music can cancel badly at
+# the join. The overlap option exists for tracks whose own fade-out would leave
+# a gap, like the RetroFuture-Clean bed in the faith project.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VIDEO="${1:-media/videos/legal_semantics/1080p30/LegalSemantics.mp4}"
-TRACK="${2:-${TRACK:-media/audios/Kevin-MacLeod-Investigations(chosic.com).mp3}}"
+VIDEO="${1:?usage: build_audio.sh video.mp4 [track.mp3]}"
+TRACK="${2:-${TRACK:-}}"
 
 # override for another bed:  BPM=84.02 BEATS=124 TRACK=... ./build_audio.sh video.mp4
 BPM="${BPM:-95.0}"
@@ -101,7 +104,7 @@ else
   fi
 fi
 
-OUT="${VIDEO%.mp4}-music.mp4"
+OUT="${OUT:-${VIDEO%.mp4}-music.mp4}"
 ffmpeg -y -loglevel error -i "$VIDEO" -i "$TMP/music.m4a" \
   -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -shortest "$OUT"
 

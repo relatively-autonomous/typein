@@ -13,8 +13,8 @@ import os
 
 from PIL import ImageDraw, ImageFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FONT_PATH = os.path.join(HERE, "fonts", "PixelifySans.ttf")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT_PATH = os.path.join(ROOT, "fonts", "PixelifySans.ttf")
 WHITE = (255, 255, 255)
 
 _cache: dict[int, ImageFont.FreeTypeFont] = {}

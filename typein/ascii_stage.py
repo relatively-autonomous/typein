@@ -27,8 +27,8 @@ import os
 import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-VENDOR = os.path.join(HERE, "vendor")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VENDOR = os.path.join(ROOT, "vendor")
 if VENDOR not in sys.path:
     sys.path.insert(0, VENDOR)
 
@@ -55,7 +55,7 @@ FPS = 30
 COLS, ROWS = 120, 36
 CELL_W = WIDTH / COLS          # 16.0 px
 CELL_H = HEIGHT / ROWS         # 30.0 px
-FONT_PATH = os.path.join(HERE, "fonts", "DejaVuSansMono-Regular.ttf")
+FONT_PATH = os.path.join(ROOT, "fonts", "DejaVuSansMono-Regular.ttf")
 ADVANCE_RATIO = 0.6            # DejaVu Sans Mono: advance = 0.6 * size
 
 # --- colours ----------------------------------------------------------------

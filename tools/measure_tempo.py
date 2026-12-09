@@ -101,7 +101,7 @@ def main(path: str) -> None:
     print(f"tail rms        {tail:.5f}  {'SILENT' if tail < 0.005 else 'HAS MUSIC'}")
     print(f"seam edges      first {abs(float(x[0])):.4f}  last {abs(float(x[-1])):.4f}  peak {peak:.4f}")
     print()
-    print("-> put these into legal_semantics.py:")
+    print("-> put these into the project.toml [timing] table:")
     print(f"     BPM = {bpm:.2f}")
     print("-> put these into build_audio.sh:")
     print(f"     BPM={bpm:.2f}")

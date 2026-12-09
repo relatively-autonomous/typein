@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate a YouTube description with exact chapter timestamps.
 
-    ./.mamba/envs/.menv/bin/python tools/youtube_description.py \
-        [video.mp4] [script.txt] [chapters.txt]
+    python tools/youtube_description.py [video.mp4] [script.txt] [chapters.txt] [--bpm N]
+
+or, normally, ``python -m typein chapters projects/<slug>``
 
 Timestamps are measured from the rendered video, not computed from the script,
 because Manim quantises every animation to whole frames and the real cut times
@@ -95,17 +96,18 @@ def read_chapters(path: Path) -> list[tuple[int, str]]:
     return out
 
 
-def main(video: str, script: str, chapters: str) -> None:
+def main(video: str, script: str, chapters: str, beat: float | None = None,
+         fps: float = 30.0) -> None:
     script_path = Path(script)
     lines = [ln for ln in script_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     n = len(lines)
 
-    # the BPM lives in the scene; import it so there is a single source of truth
-    sys.path.insert(0, str(script_path.parent))
-    import legal_semantics as scene  # noqa: E402
+    # the beat comes from the project's [timing] bpm; no import of the scene
+    if beat is None:
+        beat = 60.0 / 95.0
 
     bright = frame_brightness(video)
-    cuts = find_cuts(bright, n, scene.BEAT)
+    cuts = find_cuts(bright, n, beat)
 
     # screen i (1-based) starts at the previous screen's cut; screen 1 at 0
     starts = [0.0] + list(cuts[:-1])
@@ -145,9 +147,14 @@ def main(video: str, script: str, chapters: str) -> None:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    main(
-        args[0] if len(args) > 0 else "media/videos/legal_semantics/1080p30/LegalSemantics-music.mp4",
-        args[1] if len(args) > 1 else "script.txt",
-        args[2] if len(args) > 2 else "chapters.txt",
-    )
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("video")
+    ap.add_argument("script")
+    ap.add_argument("chapters")
+    ap.add_argument("--bpm", type=float, default=None)
+    ap.add_argument("--fps", type=float, default=30.0)
+    ns = ap.parse_args()
+    main(ns.video, ns.script, ns.chapters,
+         beat=60.0 / ns.bpm if ns.bpm else None, fps=ns.fps)

@@ -1,0 +1,26 @@
+[project]
+title = "Hello, type-in"
+slug = "hello"
+script = "script.txt"
+
+[text]
+highlight = "legal semantics"
+
+[timing]
+bpm = 95.0
+min_hold = 0.90
+
+[audio]
+track = ""
+beats = 0
+fade = 3.0
+
+[render]
+scene = "hello.py:Essay"
+scenes = ["Essay"]
+
+[assembly]
+master = "media/videos/hello/1080p30/Essay.mp4"
+pieces = [
+  { scene = "Essay", bpm = 95.0 },
+]
