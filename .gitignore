@@ -1,0 +1,4 @@
+.mamba/
+.menv/
+media/
+__pycache__/
