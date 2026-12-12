@@ -32,6 +32,7 @@ def mux(project: Project, video: Path | None = None, out: Path | None = None) ->
         "BEATS": str(a["beats"]),
         "TRACK": a["track"],
         "FADE": str(a["fade"]),
+        "GAIN": str(a["gain"]),
         "PADMS": str(a["padms"]),
         "PASSES": str(a["passes"]) if a["passes"] else "",
         "OVERLAP": str(a["overlap"]),

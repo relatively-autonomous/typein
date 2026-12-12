@@ -10,6 +10,7 @@
 #   BEATS        whole beats in the loop window
 #   TRACK        source file (or the second argument)
 #   FADE         tail fade, seconds
+#   GAIN         level change in dB after looping; positive gains are limited
 #   PADMS        silence prepended inside the loop window (phase align)
 #   PASSES       loop passes; default = enough to cover the video
 #   OVERLAP      crossfade the loop into its next pass, seconds; must be a
@@ -22,7 +23,7 @@
 # No crossfade is the default: a loop whose window begins and ends in silence
 # is seamless, and blending offset copies of the same music can cancel badly at
 # the join. The overlap option exists for tracks whose own fade-out would leave
-# a gap, like the RetroFuture-Clean bed in the faith project.
+# a gap, like a track whose own fade-out would otherwise leave one.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -38,6 +39,14 @@ SPLIT="${SPLIT:-}"        # seconds; enables the two-track splice below
 OVERLAP="${OVERLAP:-0}"    # seconds; crossfade the loop into its next pass
 TRACK_B="${TRACK_B:-}"    # second track, played from SPLIT to the end
 PADMS_B="${PADMS_B:-0}"   # its own phase pad
+GAIN="${GAIN:-0}"         # dB, applied after the loop; positive gains limited
+GAIN_FILTER=""
+if awk "BEGIN{exit !($GAIN != 0)}"; then
+  GAIN_FILTER="volume=${GAIN}dB,"
+  if awk "BEGIN{exit !($GAIN > 0)}"; then
+    GAIN_FILTER="${GAIN_FILTER}alimiter=limit=0.841:level=false,"
+  fi
+fi
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
 LOOP=$(awk "BEGIN{printf \"%.6f\", $BEATS*60/$BPM}")
 if [[ -z "$PASSES" ]]; then
@@ -67,7 +76,7 @@ if [[ -n "$SPLIT" ]]; then
   FFADE="${FADE:-3.0}"
   FFADE_ST=$(awk "BEGIN{printf \"%.3f\", $DUR-$FFADE}")
   ffmpeg -y -loglevel error -i "$TMP/full.wav" \
-    -t "$DUR" -af "afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
+    -t "$DUR" -af "${GAIN_FILTER}afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
     -c:a aac -b:a 192k "$TMP/music.m4a"
 else
   # whole file, trimmed to an exact number of beats (tail is already silent).
@@ -93,13 +102,13 @@ else
       -af "adelay=${PADMS}|${PADMS}" -t "$DUR" \
       -ac 2 -ar 44100 -c:a pcm_s16le "$TMP/next.wav"
     ffmpeg -y -loglevel error -i "$TMP/loop.wav" -i "$TMP/next.wav" \
-      -filter_complex "[0:a][1:a]acrossfade=d=${OVERLAP}:c1=tri:c2=tri,afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
+      -filter_complex "[0:a][1:a]acrossfade=d=${OVERLAP}:c1=tri:c2=tri,${GAIN_FILTER}afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
       -t "$DUR" -c:a aac -b:a 192k "$TMP/music.m4a"
   else
     # apad: if PASSES does not reach the end of the video the tail is silence,
     # not a truncation (the mux uses -shortest, so audio must be full length)
     ffmpeg -y -loglevel error -stream_loop $((PASSES-1)) -i "$TMP/loop.wav" \
-      -t "$DUR" -af "afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
+      -t "$DUR" -af "${GAIN_FILTER}afade=t=out:st=${FFADE_ST}:d=${FFADE},apad" \
       -c:a aac -b:a 192k "$TMP/music.m4a"
   fi
 fi
