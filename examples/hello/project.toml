@@ -4,7 +4,7 @@ slug = "hello"
 script = "script.txt"
 
 [text]
-highlight = "legal semantics"
+highlight = ""
 
 [timing]
 bpm = 95.0

@@ -4,7 +4,7 @@ The ASCII clips draw their *art* with DejaVu Sans Mono on the character grid.
 Words are different: they are set in Pixelify Sans at video resolution, so they
 stay crisp and large instead of being quantised to the cell grid.
 
-    draw_centred(img, ["faith in a box"], size=120, centre=(960, 540))
+    draw_centred(img, ["a caption"], size=120, centre=(960, 540))
 """
 
 from __future__ import annotations

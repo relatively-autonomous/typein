@@ -65,7 +65,7 @@ after a render:
 my-essay: My Essay
   script      .../projects/my-essay/script.txt
   screens     3  (rows max 1, scaled 0, max width 7.41)
-  highlighted 0 screen(s) contain '<phrase>'
+  highlighted 0 screen(s) contain 'my phrase'
   master      not rendered yet
 ```
 

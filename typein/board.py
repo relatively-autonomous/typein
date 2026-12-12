@@ -36,7 +36,6 @@ STACK_TITLE_SIZE = 16
 STACK_ITEM_SIZE = 14
 STACK_X = -3.5
 RIGHT_X = 3.5
-LEGAL_SEM_TOP = 1.6
 STACK_GAP = 0.35
 CYAN = style.CYAN
 GREEN_SPIRAL = style.GREEN_SPIRAL
@@ -49,15 +48,23 @@ CUE_FADE = FADE_OUT * CUE_SLOW
 
 # --- cue parsing ------------------------------------------------------------
 CUE_RE = re.compile(r"^\{\{\s*(?:(\d+)\s*:\s*)?(.*?)\s*\}\}$")
-PHRASE = "legal semantics"
-KEYWORD_RE = re.compile(r"legal\s+semantics", re.IGNORECASE)
+PHRASE = ""
+KEYWORD_RE = re.compile(r"(?!)")
+
+
+def phrase_re(phrase: str) -> re.Pattern:
+    """Regex for a phrase; an empty phrase matches nothing."""
+    words = phrase.split()
+    if not words:
+        return re.compile(r"(?!)")
+    return re.compile(r"\s+".join(re.escape(w) for w in words), re.IGNORECASE)
 
 
 def set_phrase(phrase: str) -> None:
     """Point the board highlighter at the project's phrase."""
     global PHRASE, KEYWORD_RE
     PHRASE = phrase
-    KEYWORD_RE = re.compile(r"\s+".join(re.escape(w) for w in phrase.split()), re.IGNORECASE)
+    KEYWORD_RE = phrase_re(phrase)
 
 
 def cue_key(text: str) -> str:

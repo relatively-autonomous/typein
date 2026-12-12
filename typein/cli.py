@@ -54,7 +54,10 @@ def cmd_check(args) -> int:
     print(f"  script      {project.script}")
     print(f"  screens     {stats['screens']}  (rows max {stats['rows_max']}, "
           f"scaled {stats['scaled']}, max width {stats['max_w']:.2f})")
-    print(f"  highlighted {highlighted} screen(s) contain {phrase!r}")
+    if phrase:
+        print(f"  highlighted {highlighted} screen(s) contain {phrase!r}")
+    else:
+        print("  highlighted no phrase configured")
     ok = stats["scaled"] == 0 and stats["rows_max"] <= 4
 
     if project.data["render"].get("cue"):

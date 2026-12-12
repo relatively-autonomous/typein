@@ -28,7 +28,7 @@ from .style import (
     max_chars as _max_chars,
 )
 
-DEFAULT_PHRASE = "legal semantics"
+DEFAULT_PHRASE = ""
 
 
 def normalize(raw: str) -> str:
@@ -77,8 +77,10 @@ def load_script(path: str) -> list[tuple[str, str]]:
 
 
 def phrase_pattern(phrase: str) -> re.Pattern:
-    """Case-insensitive regex for a phrase, tolerant of runs of whitespace."""
+    """Case-insensitive regex for a phrase; an empty phrase matches nothing."""
     parts = [re.escape(w) for w in phrase.split()]
+    if not parts:
+        return re.compile(r"(?!)")
     return re.compile(r"\s+".join(parts), re.IGNORECASE)
 
 
@@ -97,11 +99,13 @@ def tokens(text: str, phrase: str = DEFAULT_PHRASE) -> list[str]:
     """Split into words, keeping the highlighted phrase atomic.
 
     An atomic token means a line break can never fall inside the phrase; a
-    trailing punctuation mark on the last word is allowed (``semantics.``).
+    trailing punctuation mark on the last word is allowed.
     """
     words = text.split()
     target = phrase.split()
     n = len(target)
+    if n == 0:
+        return words
     merged, k = [], 0
     while k < len(words):
         window = words[k:k + n]

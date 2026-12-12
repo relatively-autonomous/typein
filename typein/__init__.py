@@ -14,7 +14,6 @@ Modules are split so that the non-Manim parts stay importable without Manim:
 * :mod:`typein.pacing`   -- beat grid and frame-budget arithmetic
 * :mod:`typein.scene`    -- ``TypeInScene`` and ``CueScene``
 * :mod:`typein.board`    -- the diagram toolkit (cards, dots, dashes)
-* :mod:`typein.diagrams` -- the built-in diagram cues
 * :mod:`typein.assembly` -- fit pieces to the grid, concat, mux
 * :mod:`typein.audio`    -- loop / splice the music bed
 * :mod:`typein.cli`      -- ``python -m typein ...``

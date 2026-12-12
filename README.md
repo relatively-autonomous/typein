@@ -61,8 +61,8 @@ A project can add a convenience wrapper named `render_<name>.sh`.
 
 ```
 typein/            the engine (see below)
-projects/          one directory per video: project.toml + script + scene
-tools/             measure_tempo, ascii_clip, youtube_description, burn_clip
+projects/          one directory per video; common/ holds shared modules
+tools/             measure_tempo, ascii_clip, youtube_description
 fonts/             Press Start 2P, Pixelify Sans, DejaVu Sans Mono
 vendor/            asciimatics, pyfiglet, wcwidth, terminaltexteffects (MIT)
 docs/              guides: scripting, timing, segments, internals
@@ -78,7 +78,6 @@ The engine:
 | `typein.pacing` | beat grid, cut targets, frame-budget fitting |
 | `typein.scene` | `TypeInScene` (plain essay) and `CueScene` (diagrams between screens) |
 | `typein.board` | cards, dots, dashed lines, cue registry |
-| `typein.diagrams` | the built-in diagram cues |
 | `typein.assembly` | render pieces, fit them to the grid, concat |
 | `typein.audio` | loop / splice the bed and mux |
 | `typein.cli` | `python -m typein ...` |

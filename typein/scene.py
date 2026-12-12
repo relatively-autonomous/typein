@@ -2,13 +2,12 @@
 
 ``TypeInScene``
     The straight type-in essay: one screen per script line, typed at a fixed
-    character rate, cut on the beat grid.  Used by the Legal Semantics and
-    Faith in a Box projects.
+    character rate, cut on the beat grid.
 
 ``CueScene``
     The same type-in screens, but with ``{{ diagram cue }}`` segments between
     them; each cue is resolved by its normalised prose to a registered
-    implementation.  Used by the Demo2 project.
+    implementation.
 
 Project scene modules subclass these and set the class attributes from their
 ``project.toml``.

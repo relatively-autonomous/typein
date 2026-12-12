@@ -1,30 +1,25 @@
 #!/usr/bin/env python3
 """Render an asciimatics effect to MP4 (and optional stills).
 
-    ./.mamba/envs/.menv/bin/python tools/ascii_clip.py
-    ./.mamba/envs/.menv/bin/python tools/ascii_clip.py --effect kaleidoscope
+    ./.mamba/envs/.menv/bin/python tools/ascii_clip.py --effect fire
+    ./.mamba/envs/.menv/bin/python tools/ascii_clip.py --module path/to/effect.py
 
-Effects:
+Built-in effects:
 
-* ``fire``        -- asciimatics samples/fire.py, optionally with the figlet
-  words over it.
+* ``fire``        -- asciimatics samples/fire.py, optionally with a caption.
 * ``kaleidoscope`` -- asciimatics samples/kaleidoscope.py; ``--shrink`` and
   ``--symmetry``; symmetry 0 is what the reference recording (137149.json) shows.
-* ``salesman``    -- hand-drawn character art in the style of the asciimation
-  cast (569727): a posing figure with typed speech bubbles.  Its timeline is
-  fixed in ``sales_scene.py`` (24 beats at 84.02 BPM = 17.13 s).
-* ``rag``         -- the same salesman with the RAG script
-  (``sales_rag_scene.py``, 26 beats = 18.56 s).
-* ``intro``       -- asciimatics samples/noise.py (cast 19919): random
-  characters resolving into a rainbow figlet title.  Timeline in
-  ``intro_scene.py`` (12 beats = 8.57 s).
-* ``coffee``      -- hand-drawn hot mug with looping steam (``coffee_scene.py``,
-  8 beats = 5.7 s).
+
+A ``--module`` file is a project-local clip generator.  It exposes ``COLS``,
+``ROWS``, ``TOTAL_FRAMES`` and ``render_frame(index, raster)``; optional
+``BPM``, ``TOTAL_BEATS``, ``LINE1`` / ``LINE2`` and ``BUBBLES`` are used only
+for the report.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import sys
 
@@ -73,17 +68,79 @@ def build(args):
     )
 
 
+def write_frames(args, frames, mid):
+    if args.frames:
+        os.makedirs(args.frames, exist_ok=True)
+    with FrameWriter(args.out, crf=args.crf) as writer:
+        for i, frame in enumerate(frames):
+            if args.frames:
+                frame.save(os.path.join(args.frames, f"frame_{i:04d}.png"))
+            if args.still and i == mid:
+                frame.save(args.still)
+            writer.write(frame)
+    print(f"wrote       {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)")
+    if args.still:
+        print(f"still       {args.still}")
+
+
+def load_module(path):
+    path = os.path.abspath(path)
+    directory = os.path.dirname(path)
+    if directory not in sys.path:
+        sys.path.insert(0, directory)
+    stem = os.path.splitext(os.path.basename(path))[0]
+    name = f"clip_{stem.replace('-', '_')}"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load clip module: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return stem, module
+
+
+def run_module(args) -> int:
+    stem, module = load_module(args.module)
+    cols = int(getattr(module, "COLS", args.cols))
+    rows = int(getattr(module, "ROWS", args.rows))
+    n_frames = int(module.TOTAL_FRAMES)
+    if args.out is None:
+        args.out = os.path.join(ROOT, "media", "ascii", f"{stem}.mp4")
+
+    raster = Raster(cols, rows, block_hash=args.block_hash)
+    print(f"module      {stem}")
+    print(f"grid        {cols}x{rows} cells, "
+          f"{1920 / cols:.2f}x{1080 / rows:.2f} px")
+    bpm = getattr(module, "BPM", None)
+    beats = getattr(module, "TOTAL_BEATS", None)
+    timing = f" ({beats} beats @ {bpm} BPM)" if bpm and beats else ""
+    print(f"clip        {n_frames} frames @ {FPS} fps = "
+          f"{n_frames / FPS:.3f}s{timing}")
+    lines = [line for line in (getattr(module, "LINE1", ""),
+                               getattr(module, "LINE2", "")) if line]
+    if lines:
+        print("words       " + " / ".join(lines))
+    bubbles = getattr(module, "BUBBLES", None)
+    if bubbles:
+        print(f"bubbles     {len(bubbles)}")
+
+    frames = (module.render_frame(i, raster) for i in range(n_frames))
+    write_frames(args, frames, n_frames - 1)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--effect",
-                    choices=("fire", "kaleidoscope", "salesman", "rag", "intro", "coffee"),
-                    default="fire")
-    ap.add_argument("--words", default="faith in a box")
+    ap.add_argument("--effect", choices=("fire", "kaleidoscope"),
+                    help="built-in effect (default: fire)")
+    ap.add_argument("--module", metavar="PATH",
+                    help="project-local clip module with render_frame(index, raster)")
+    ap.add_argument("--words", default="", help="caption for a built-in effect")
     ap.add_argument("--no-word", action="store_true", help="effect only, no caption")
     ap.add_argument("--beats", type=int, default=8)
-    ap.add_argument("--bpm", type=float, default=84.02,
-                    help="Scheming-Weasel-faster, measured by tools/measure_tempo.py")
+    ap.add_argument("--bpm", type=float, default=120.0,
+                    help="grid tempo for a built-in effect")
     ap.add_argument("--out", default=None)
     ap.add_argument("--still", metavar="PATH", help="also write one PNG at the midpoint")
     ap.add_argument("--frames", metavar="DIR", help="also write a PNG sequence")
@@ -116,87 +173,15 @@ def main(argv=None) -> int:
                      help="draw '#' as a solid block instead of the font glyph")
 
     args = ap.parse_args(argv)
+    if args.module and args.effect:
+        ap.error("use either --module or --effect, not both")
+    if args.module:
+        return run_module(args)
+
+    if args.effect is None:
+        args.effect = "fire"
     if args.out is None:
-        slug = args.words.lower().replace(" ", "_") or args.effect
-        args.out = os.path.join(ROOT, "media", "ascii", f"{slug}_{args.effect}.mp4")
-
-    if args.effect in ("salesman", "rag", "intro", "coffee"):
-        if args.effect == "salesman":
-            from typein.clips import sales as S
-        elif args.effect == "rag":
-            from typein.clips import sales_rag as S
-        elif args.effect == "coffee":
-            from typein.clips import coffee as S
-        else:
-            from typein.clips import intro as S
-
-        raster = Raster(S.COLS, S.ROWS, block_hash=args.block_hash)
-        n_frames = S.TOTAL_FRAMES
-        label = {"salesman": "salesman", "rag": "salesman (RAG)",
-                 "intro": "noise reveal", "coffee": "coffee mug"}[args.effect]
-        print(f"effect      {label} ({S.TOTAL_BEATS} beats @ {S.BPM} BPM)")
-        print(f"grid        {S.COLS}x{S.ROWS} cells, "
-              f"{1920 / S.COLS:.2f}x{1080 / S.ROWS:.2f} px")
-        print(f"clip        {n_frames} frames @ {FPS} fps = {n_frames / FPS:.3f}s")
-        if args.effect == "intro":
-            print("words       " + " / ".join(l for l in (S.LINE1, S.LINE2) if l))
-        elif args.effect == "coffee":
-            print("words       none")
-        else:
-            print(f"bubbles     {len(S.BUBBLES)}")
-
-        def gen():
-            for i in range(n_frames):
-                yield S.render_frame(i, raster)
-
-        frames = gen()
-        # a settled frame makes a better still than a half-typed one
-        mid = n_frames - 1
-        if args.frames:
-            os.makedirs(args.frames, exist_ok=True)
-        with FrameWriter(args.out, crf=args.crf) as writer:
-            for i, frame in enumerate(frames):
-                if args.frames:
-                    frame.save(os.path.join(args.frames, f"frame_{i:04d}.png"))
-                if args.still and i == mid:
-                    frame.save(args.still)
-                writer.write(frame)
-        print(f"wrote       {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)")
-        if args.still:
-            print(f"still       {args.still}")
-        return 0
-
-    if args.effect == "salesman":
-        from typein.clips import sales as S
-
-        raster = Raster(S.COLS, S.ROWS, block_hash=args.block_hash)
-        n_frames = S.TOTAL_FRAMES
-        print(f"effect      salesman ({S.TOTAL_BEATS} beats @ {S.BPM} BPM)")
-        print(f"grid        {S.COLS}x{S.ROWS} cells, "
-              f"{1920 / S.COLS:.2f}x{1080 / S.ROWS:.2f} px")
-        print(f"clip        {n_frames} frames @ {FPS} fps = {n_frames / FPS:.3f}s")
-        print(f"bubbles     {len(S.BUBBLES)}")
-
-        def gen():
-            for i in range(n_frames):
-                yield S.render_frame(i, raster)
-
-        frames = gen()
-        # a settled frame makes a better still than a half-typed one
-        mid = n_frames - 1
-        if args.frames:
-            os.makedirs(args.frames, exist_ok=True)
-        with FrameWriter(args.out, crf=args.crf) as writer:
-            for i, frame in enumerate(frames):
-                if args.frames:
-                    frame.save(os.path.join(args.frames, f"frame_{i:04d}.png"))
-                if args.still and i == mid:
-                    frame.save(args.still)
-                writer.write(frame)
-        print(f"wrote       {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)")
-        if args.still:
-            print(f"still       {args.still}")
-        return 0
+        args.out = os.path.join(ROOT, "media", "ascii", f"{args.effect}.mp4")
 
     screen, effects, meta = build(args)
 
@@ -216,7 +201,7 @@ def main(argv=None) -> int:
     raster = Raster(screen.width, screen.height, block_hash=args.block_hash)
     frames = capture(screen, effects, n_frames, raster)
 
-    if args.effect == "fire" and not args.no_word:
+    if args.effect == "fire" and args.words and not args.no_word:
         def with_words(frames):
             for image in frames:
                 pixel_text.draw_centred(image, [args.words], size=args.word_size,
@@ -225,22 +210,7 @@ def main(argv=None) -> int:
 
         frames = with_words(frames)
 
-    mid = n_frames // 2
-
-    if args.frames:
-        os.makedirs(args.frames, exist_ok=True)
-
-    with FrameWriter(args.out, crf=args.crf) as writer:
-        for i, frame in enumerate(frames):
-            if args.frames:
-                frame.save(os.path.join(args.frames, f"frame_{i:04d}.png"))
-            if args.still and i == mid:
-                frame.save(args.still)
-            writer.write(frame)
-
-    print(f"wrote       {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)")
-    if args.still:
-        print(f"still       {args.still}")
+    write_frames(args, frames, n_frames // 2)
     return 0
 
 

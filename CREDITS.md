@@ -2,20 +2,19 @@
 
 ## Music
 
-The example projects were cut to these tracks. **The audio files are not in
-this repository**; the `project.toml` of each project names the file it expects
-in `media/audios/`.
+The projects in this repository were cut to these tracks. **The audio files are
+not in this repository**; the `project.toml` of each project names the file it
+expects in `media/audios/`.
 
 - **"Investigations"** — Kevin MacLeod (incompetech.com), licensed under
   Creative Commons: By Attribution 4.0.
   <http://creativecommons.org/licenses/by/4.0/>
-  Used by `legal-semantics` and `demo2` (the same bed, 95 BPM).
-- **"RetroFuture-Clean"** — via chosic.com. Used by `faith-in-a-box` at its
-  native tempo (91 BPM beat / 182 BPM pulse). Check the track's own licence
-  before redistributing it.
+  A 95 BPM bed.
+- **"RetroFuture-Clean"** — via chosic.com. A 91 BPM beat / 182 BPM pulse bed.
+  Check the track's own licence before redistributing it.
 
-Attribution belongs in the video description; `projects/legal-semantics/description.txt`
-keeps the required credit in its template.
+Attribution belongs in the video description; a project's `description.txt` can
+hold the required credit in its template.
 
 ## Fonts
 
@@ -42,5 +41,5 @@ Manim Community, NumPy, Pillow and ffmpeg are installed separately (see
 
 ## Videos
 
-The example videos are the copyright of their author and are linked, not
-redistributed, by this repository.
+The videos are the copyright of their author and are linked, not redistributed,
+by this repository.

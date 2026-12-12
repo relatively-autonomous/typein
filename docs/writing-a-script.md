@@ -92,7 +92,7 @@ missing one. `{{3: ...}}` sets a minimum of 3 beats for that cue; the default
 is 2.
 
 Changing the wording of a diagram cue means updating its `@cue(...)` decorator
-in the project's scene module (or in `typein/diagrams.py` for the built-ins).
+in the project's scene or cue module.
 
 ## Chapters and the description
 

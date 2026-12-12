@@ -3,7 +3,7 @@
     projects/my-essay/
         project.toml
         script.txt
-        legal_semantics.py     # the Manim scene module, if it has one
+        my_essay.py            # the Manim scene module, if it has one
 
 Paths in ``[audio]`` and ``[assembly]`` are relative to the repository root;
 ``script`` and ``[render] scene`` are relative to the project directory.
@@ -31,7 +31,7 @@ DEFAULTS: dict = {
         "cps": 30.0,
         "fade_out": 0.14,
         "gap": 0.10,
-        "highlight": "legal semantics",
+        "highlight": "",
         "thought_colour": "#888888",
     },
     "timing": {
@@ -140,7 +140,7 @@ class Project:
 
     @property
     def work_dir(self) -> Path:
-        """Where Manim writes the pieces, e.g. ``media/videos/faith_scene/1080p30``."""
+        """Where Manim writes the pieces, e.g. ``media/videos/my_essay/1080p30``."""
         rel = self.data["render"].get("scene_dir")
         if not rel:
             stem = self.scene_path.stem or self.slug.replace("-", "_")
@@ -194,7 +194,8 @@ slug = "{slug}"
 script = "script.txt"
 
 [text]
-highlight = "legal semantics"
+# One phrase is highlighted; leave empty for no highlight.
+highlight = ""
 
 [timing]
 bpm = 95.0

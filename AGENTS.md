@@ -30,10 +30,10 @@ redo only fitting/audio.
 ## Layout
 
 ```
-typein/          engine: config, style, text, pacing, scene, board, diagrams,
-                 assembly, audio, cli, ascii_stage, pixel_text, clips/
-projects/        one directory per video (project.toml + script + scene)
-tools/           measure_tempo, ascii_clip, youtube_description, burn_clip
+typein/          engine: config, style, text, pacing, scene, board,
+                 assembly, audio, cli, ascii_stage, pixel_text
+projects/        one directory per video; common/ holds shared modules
+tools/           measure_tempo, ascii_clip, youtube_description
 fonts/ vendor/   bundled assets (vendored libs are MIT; see CREDITS.md)
 media/           gitignored: renders, audio, images, partial caches
 ```
