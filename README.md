@@ -11,14 +11,6 @@ picture and sound sit on the same grid.
 The engine is the reusable part. Each video is a project directory: a script, a
 `project.toml`, and (if it needs diagrams) a scene module.
 
-## Examples
-
-| | |
-|---|---|
-| [![Legal semantics cannot be automated](docs/posters/legal-semantics.jpg)](https://www.youtube.com/watch?v=5I4xmGeqbxk) | **Legal semantics cannot be automated** — a plain type-in essay. One line per screen, one highlighted phrase, cut on a 95 BPM grid. [Watch](https://www.youtube.com/watch?v=5I4xmGeqbxk) · [`projects/legal-semantics`](projects/legal-semantics) |
-| [![All aboard the anti-hype train](docs/posters/faith-in-a-box.jpg)](https://www.youtube.com/watch?v=IiBxVyazz2c) | **All aboard the anti-hype train** — type-in pieces interleaved with ASCII clips, a TTE intro and stills, cut on a 182 BPM pulse. [Watch](https://www.youtube.com/watch?v=IiBxVyazz2c) · [`projects/faith-in-a-box`](projects/faith-in-a-box) |
-| [![Demo2](docs/posters/demo2.jpg)](projects/demo2) | **Demo2** — the cue-board variant: sentences alternating with animated Manim diagrams. Unlisted; the project lives in this repo. [`projects/demo2`](projects/demo2) |
-
 ## How a video is made
 
 1. **Write** the essay — one line per screen in `script.txt`. Optional
@@ -55,27 +47,21 @@ Manim's pieces go to `media/videos/<scene>/1080p30/`; the assembled master
 goes to `media/videos/<project>/`. The silent master is `<Name>.mp4`; the final
 video is `<Name>-music.mp4`.
 
-The workspace used for the examples has a bundled environment in `.mamba/`
-(not committed). If you have it, run everything with its interpreter:
+A bundled environment may live in `.mamba/` (not committed). If you have it,
+run everything with its interpreter:
 
 ```bash
 PY=./.mamba/envs/.menv/bin/python
-$PY -m typein check projects/legal-semantics
+$PY -m typein check projects/my-essay
 ```
 
-Shell wrappers exist for the three examples: `./render_legal.sh`,
-`./render_faith.sh`, `./render_demo2.sh`.
+A project can add a convenience wrapper named `render_<name>.sh`.
 
 ## Repository layout
 
 ```
 typein/            the engine (see below)
 projects/          one directory per video: project.toml + script + scene
-  legal-semantics/    plain type-in
-  faith-in-a-box/     type-in pieces + ASCII clips + stills
-  demo2/              cue-board diagrams
-  cue-demo/           short diagram demo
-examples/hello/    the scaffolded two-line project
 tools/             measure_tempo, ascii_clip, youtube_description, burn_clip
 fonts/             Press Start 2P, Pixelify Sans, DejaVu Sans Mono
 vendor/            asciimatics, pyfiglet, wcwidth, terminaltexteffects (MIT)
@@ -109,4 +95,4 @@ The engine:
 
 MIT for the engine and the projects. Bundled fonts and libraries keep their own
 licences — see [CREDITS.md](CREDITS.md). The music is not distributed with the
-repo; the example projects expect the tracks named in their `project.toml`.
+repo; each project expects the track named in its `project.toml`.

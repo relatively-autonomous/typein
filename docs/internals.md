@@ -110,25 +110,13 @@ including a trailing punctuation mark on the last word, before the DP wrap.
 The master is written to `[assembly] master`; pieces are written to
 `[render] scene_dir`, stills to `[assembly.stills] out`.
 
-## Project reference numbers
+## Reference numbers
 
-**legal-semantics** — 118 screens, 95 BPM, `min_hold 0.90`, 148-beat loop,
-3 s tail fade. One Manim scene, no fitting needed beyond the grid snap.
-
-**faith-in-a-box** — 128 text screens in five pieces, 182 BPM (0.32967 s),
-`min_hold 1.071`, 616-pulse loop crossfaded by 0.65934 s (two pulses), 5 s tail
-fade. Pieces: intro (40), FaithA (63), coffee (5), FaithB (177), salesman (48),
-FaithC (123), salesman_rag (52), FaithD (506), seven stills (105 together),
-FaithE (74), fire (tail). Fitted total 12120 frames / 6:44.
-
-**demo2** — 183 script lines (171 screens + cues), 95 BPM, 148-beat loop,
-`fade 1.0`. The only project using diagram cues; `CUE_SLOW 3.0`.
-
-The frame counts above describe the pieces currently in `media/`. A fresh render
-can land a piece a pulse either side of these numbers: Manim quantises every
-animation to frames and `min_hold` only guarantees the cut is on a beat. The
-invariant is the grid, not the exact total. The existing masters were rendered
-with the pieces that are on disk, so re-assembling reproduces their lengths.
+Frame counts depend on the pieces currently in `media/`. A fresh render can land
+a piece a pulse either side of an earlier run: Manim quantises every animation
+to frames and `min_hold` only guarantees the cut is on a beat. The invariant is
+the grid, not the exact total. Re-assembling the pieces on disk reproduces their
+lengths.
 
 ## Pitfalls that have actually bitten
 
@@ -143,11 +131,11 @@ with the pieces that are on disk, so re-assembling reproduces their lengths.
 5. **A clip that is not pulse-sized makes every later join late.** Fix the
    clip, not the assembly.
 6. **A 1-beat crossfade is not phase-preserving for bars.** Whole bars or
-   nothing; the faith project uses two pulses deliberately.
+   nothing; some tracks need a whole number of pulses instead.
 7. **The description timestamps come from the video.** Regenerate them after
    every render; `typein chapters` does this from measured frame darkness.
 8. **`media/` is gitignored.** Deleting it costs render time only.
-9. **Do not delete `partial_movie_files/`.** A cold 1080p Demo2 render is hours;
+9. **Do not delete `partial_movie_files/`.** A cold 1080p render is hours;
    the cache is the only reason text edits are cheap.
 10. **`typein check` is the cheap gate.** `scaled` must be 0 and rows ≤ 4 before
     a render is worth starting.

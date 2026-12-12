@@ -20,9 +20,8 @@ seam edges      first 0.0000  last 0.0000
 ```
 
 - **bpm** — the grid the cuts land on. Some tracks have a slow *beat* and a
-  fast *pulse*; the RetroFuture-Clean bed is 91 BPM but its audible onsets are
-  at 182, so the project uses `bpm = 182.0`. Use whichever grid the arrangement
-  moves on.
+  fast *pulse*; a track measured at 91 BPM may have audible onsets at 182, so
+  the project uses `bpm = 182.0`. Use whichever grid the arrangement moves on.
 - **whole beats** — how many complete beats fit in the file. The loop must be
   an integer number of beats or it drifts on every repeat.
 - **seam edges** — if these are not near zero the track does not loop cleanly.
@@ -40,7 +39,7 @@ bpm = 95.0
 min_hold = 0.90
 
 [audio]
-track = "media/audios/Kevin-MacLeod-Investigations(chosic.com).mp3"
+track = "media/audios/track.mp3"
 beats = 148
 fade = 3.0
 ```
@@ -55,8 +54,8 @@ target = (floor((now + fade + min_hold) / beat) + 1) * beat
 ```
 
 Raising `min_hold` slows the video by adding beats per screen; it does not
-change the typing speed. Dropping the faith project's `1.071` to `0.90`
-shortens that video by 26 seconds, for example.
+change the typing speed. Lowering `min_hold` from `1.071` to `0.90`, for
+example, shortens a long piece by 26 seconds.
 
 `cps` (characters per second) is the typing speed: 30 cps at Press Start 2P
 34 px is the house style. `fade_out` is short (0.14 s) because the cut does the
@@ -93,13 +92,12 @@ telescope: the error never exceeds half a frame at any join. A piece shorter
 than half a beat is treated as half a beat (a scene that produces one frame is
 still a pulse).
 
-The images in the faith project are 15 pulses each. Five of them come out 148
-frames and two come out 149, purely from that cumulative arithmetic — the
-sequence is never hard-coded.
+Stills of 15 pulses each can come out 148 or 149 frames, purely from that
+cumulative arithmetic — the sequence is never hard-coded.
 
 A piece with `bpm = 0` is a **tail**: it is not fitted at all and is reused at
-its own length. The closing fire card is a tail because nothing cuts after it;
-its last five seconds carry the fade to black that matches the audio fade.
+its own length. A closing card is a tail because nothing cuts after it; its
+last five seconds carry the fade to black that matches the audio fade.
 
 ## 5. Make generated clips pulse-sized
 
@@ -109,7 +107,7 @@ so the clips land on the grid by construction:
 
 | clip | frames | pulses |
 |---|---|---|
-| `intro_noise` | 396 | 40 |
+| `intro` | 396 | 40 |
 | `coffee` | 49 | 5 |
 | `salesman` | 475 | 48 |
 | `salesman_rag` | 514 | 52 |
@@ -127,12 +125,17 @@ repeated. If the seam is silence-to-silence the loop is seamless; do not
 crossfade two copies of the same music "to be safe" — blending offset copies
 measured a 2.6× RMS cancellation at the join.
 
-**Crossfade**. The faith project crossfades the loop into its next pass because
-the track's fade-out would otherwise leave a silent gap at 3:23. The overlap
-**must be a whole number of beats**: the phase pad aligns the track's onsets,
-not its `t = 0`, so `D = n × beat` keeps the second pass on the cut grid. Two
-beats is used, not five: a longer overlap pulls the second pass earlier and
-lands its fade-out on the video's final seconds.
+**Crossfade**. A track whose own fade-out would otherwise leave a silent gap
+needs a crossfade into the next pass. The overlap **must be a whole number of
+beats**: the phase pad aligns the track's onsets, not its `t = 0`, so
+`D = n × beat` keeps the second pass on the cut grid. Two beats is usually
+enough; a longer overlap pulls the second pass earlier and lands its fade-out on
+the video's final seconds.
+
+**Level.** `gain` is a dB change applied to the bed after looping. Positive
+gains are followed by a limiter at −1.5 dBFS so the peaks do not clip; leave it
+at `0.0` unless the track is mastered quietly. A quiet bed might need
+`gain = 4.0`, which raises −18.7 LUFS to about −15 LUFS.
 
 The tail fade (`fade`) starts when the closing card starts its own fade, so
 picture and sound reach black and silence at the same frame. `afade` at
@@ -140,15 +143,15 @@ picture and sound reach black and silence at the same frame. `afade` at
 video; the mux uses `-shortest`.
 
 The A/B splice (`split`, `track_b`) plays one track up to a moment and another
-after it. It exists for a future two-track cut and is not used by the examples.
+after it. It exists for a future two-track cut and is not currently used.
 
 ## 7. Verify
 
 ```bash
 # both files same duration
 ffprobe -v error -show_entries format=duration -of csv=p=0 \
-  media/videos/faith/FaithInABox.mp4 \
-  media/videos/faith/FaithInABox-music.mp4
+  media/videos/my-essay/Essay.mp4 \
+  media/videos/my-essay/Essay-music.mp4
 
 # music starts at 0:00 (correlation with the source near 1.0)
 # and the tail is silent (tail RMS ≤ ~5% of body RMS)

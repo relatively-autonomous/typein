@@ -3,10 +3,9 @@
 A script is a plain UTF-8 text file. One non-blank line is one screen.
 
 ```
-Hello and welcome back.
-Let's distinguish a few things.
-Productivity tools. Legal databases.
-... and legal semantics on the other.
+This is the first screen.
+The main idea is simple.
+... and it changes how we work.
 ```
 
 ## Normalisation
@@ -33,20 +32,20 @@ ASCII equivalents.
 
 ```toml
 [text]
-highlight = "legal semantics"
+highlight = "main idea"
 ```
 
 Every **unquoted** occurrence is coloured (yellow by default). Matching is
-case-insensitive, so `Legal semantics` also matches. A mention wrapped in
-quotes — `But "legal semantics" is…` — stays the default colour, which lets you
+case-insensitive, so `Main idea` also matches. A mention wrapped in
+quotes — `But "main idea" is…` — stays the default colour, which lets you
 talk about the phrase without highlighting it.
 
 The phrase is an **atomic wrap token**: a line break can never fall between its
-words. A trailing punctuation mark is part of the same token, so `semantics.`
-stays with `legal` and the highlight cannot silently disappear across a row.
+words. A trailing punctuation mark is part of the same token, so `idea.`
+stays with `main` and the highlight cannot silently disappear across a row.
 
 Pick a phrase that is meaningful as a unit. Multi-word phrases work; the
-implementations in this repo are tuned for a two-word phrase.
+wrapping and highlighting are tuned for a two-word phrase.
 
 ## Wrapping and the four-row rule
 
@@ -57,9 +56,9 @@ practical maximum before a screen reads as a wall of text.
 
 If a *single token* is longer than 26 characters it cannot wrap, and the whole
 screen is scaled down to fit. `typein check` reports this as `scaled 1` or
-higher. The fix is always to shorten the text — never accept the shrink. The
-faith script spaces one line as `wall / screen / projector / agent / thing,`
-specifically to avoid an over-long token.
+higher. The fix is always to shorten the text — never accept the shrink. A
+line whose words are individually long must be split across screens; no setting
+will make an over-long token wrap.
 
 Rows are left-aligned and vertically centred. There is no italics, no bold and
 no inline colour other than the phrase; a line starting with `[` is rendered in
@@ -74,24 +73,23 @@ grey (`#888888`) so asides read as a different voice:
 A line of the form `{{ ... }}` is not a screen; it is a cue. There are two
 flavours:
 
-**Insert cues** (`projects/faith-in-a-box`) split the text into independent
-type-in pieces. The scene module asserts the exact cue list and the number of
-text blocks:
+**Insert cues** split the text into independent type-in pieces. The scene
+module asserts the exact cue list and the number of text blocks:
 
 ```
 ... text before ...
-{{ insert coffee ascii animation }}
+{{ insert intro }}
 ... text after ...
 ```
 
 Each piece is rendered as its own Manim scene, so a text edit rebuilds only the
 piece it lands in. The clips between pieces are listed in `project.toml`.
 
-**Diagram cues** (`projects/demo2`, `projects/cue-demo`) ask for an animated
-board. The prose is normalised (lowercase, whitespace collapsed) and matched to
-a registered implementation. An unmatched cue is a hard error — never a silent
-skip — and `typein check` lists every missing one. `{{3: ...}}` sets a minimum
-of 3 beats for that cue; the default is 2.
+**Diagram cues** ask for an animated board. The prose is normalised (lowercase,
+whitespace collapsed) and matched to a registered implementation. An unmatched
+cue is a hard error — never a silent skip — and `typein check` lists every
+missing one. `{{3: ...}}` sets a minimum of 3 beats for that cue; the default
+is 2.
 
 Changing the wording of a diagram cue means updating its `@cue(...)` decorator
 in the project's scene module (or in `typein/diagrams.py` for the built-ins).
@@ -102,9 +100,9 @@ in the project's scene module (or in `typein/diagrams.py` for the built-ins).
 
 ```
 # <line number in script.txt> <chapter title>
-1 The messy bucket
-6 Legal semantics, on the other side
-39 Meaningful vs legally meaningful
+1 The question
+6 A second angle
+39 What changes
 ```
 
 The number is the 1-based line of the script that **starts** the chapter. Line 1

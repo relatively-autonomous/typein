@@ -22,7 +22,7 @@ anything:
 ```bash
 PY=./.mamba/envs/.menv/bin/python
 MANIM=./.mamba/envs/.menv/bin/manim
-$PY -m typein check projects/legal-semantics
+$PY -m typein check projects/my-essay
 ```
 
 The CLI finds Manim in this order: `$MANIM`, then `PATH`, then the `manim`
@@ -65,7 +65,7 @@ after a render:
 my-essay: My Essay
   script      .../projects/my-essay/script.txt
   screens     3  (rows max 1, scaled 0, max width 7.41)
-  highlighted 0 screen(s) contain 'legal semantics'
+  highlighted 0 screen(s) contain '<phrase>'
   master      not rendered yet
 ```
 
@@ -134,7 +134,7 @@ root; paths in `[audio]` and `[assembly]` are resolved against it.
 - Manim caches every animation in `media/videos/<scene>/1080p30/partial_movie_files/`.
   `config.max_files_cached = 4000` keeps them all.
 - Type-in pieces are separate scenes with their own stamp files
-  (`.FaithA.stamp` and so on). The stamp holds a hash of the piece's text and
+  (`.PieceA.stamp` and so on). The stamp holds a hash of the piece's text and
   of the pacing values, so editing one block of the script rebuilds that piece
   only. Re-running `render` without `--force` keeps a piece whose output is
   newer than its scene file.
