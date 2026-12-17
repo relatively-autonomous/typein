@@ -33,7 +33,8 @@ redo only fitting/audio.
 typein/          engine: config, style, text, pacing, scene, board,
                  assembly, audio, cli, ascii_stage, pixel_text
 projects/        one directory per video; common/ holds shared modules
-tools/           measure_tempo, ascii_clip, youtube_description
+tools/           measure_tempo, ascii_clip, ascii_clip_web (optional), youtube_description;
+                 web/ holds the optional textmode.js clip path (not imported by render)
 fonts/ vendor/   bundled assets (vendored libs are MIT; see CREDITS.md)
 media/           gitignored: renders, audio, images, partial caches
 ```

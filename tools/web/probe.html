@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>typein web probe</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="module">
+import { textmode } from "/tools/web/node_modules/textmode.js/dist/textmode.esm.js";
+
+const gl = document.createElement("canvas").getContext("webgl2");
+const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+window.__info = {
+  webgl2: !!gl,
+  renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null,
+  textmode: !!textmode,
+};
+
+const t = textmode.create({ width: 640, height: 360, fontSize: 16 });
+t.noLoop();
+t.draw(() => { t.background(0); t.char("#"); t.charColor("#ffff00"); t.point(); });
+t.redraw(1);
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+window.__ready = true;
+</script>

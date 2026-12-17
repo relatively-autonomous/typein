@@ -79,6 +79,14 @@ A project clip is a module exposing `COLS`, `ROWS`, `TOTAL_FRAMES`, and
 `render_frame(index, raster)`; pass its path with `--module`. Keep
 `TOTAL_FRAMES` a whole number of pulses at the project's grid.
 
+### Web sketches (optional)
+
+`tools/ascii_clip_web.py` renders a textmode.js sketch to the same kind of MP4,
+for clips that need layers, shaders or a pixel/tileset look the terminal raster
+cannot express. It is outside the render path: install and usage live in
+[`tools/web/README.md`](../tools/web/README.md), and the finished file is listed
+in `[assembly] pieces` like any other clip. Keep `TOTAL_FRAMES` pulse-sized.
+
 ## Manim diagrams
 
 `CueScene` alternates type-in screens with diagram cues. A cue is a line

@@ -57,12 +57,16 @@ $PY -m typein check projects/my-essay
 
 A project can add a convenience wrapper named `render_<name>.sh`.
 
+Optional web-sketched clips (textmode.js rendered through headless Chromium) are
+produced outside the render path by `tools/ascii_clip_web.py`; see
+[tools/web/README.md](tools/web/README.md).
+
 ## Repository layout
 
 ```
 typein/            the engine (see below)
 projects/          one directory per video; common/ holds shared modules
-tools/             measure_tempo, ascii_clip, youtube_description
+tools/             measure_tempo, ascii_clip, ascii_clip_web (optional), youtube_description
 fonts/             Press Start 2P, Pixelify Sans, DejaVu Sans Mono
 vendor/            asciimatics, pyfiglet, wcwidth, terminaltexteffects (MIT)
 docs/              guides: scripting, timing, segments, internals

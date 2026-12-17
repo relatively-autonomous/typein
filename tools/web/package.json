@@ -1,0 +1,10 @@
+{
+  "name": "typein-web",
+  "private": true,
+  "description": "Optional WebGL/textmode clip path. Not needed to render a project.",
+  "type": "module",
+  "dependencies": {
+    "textmode.js": "0.19.0",
+    "textmode.export.js": "1.11.2"
+  }
+}

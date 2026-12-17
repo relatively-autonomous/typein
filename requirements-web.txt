@@ -1,0 +1,5 @@
+# Optional dependencies for tools/ascii_clip_web.py (the textmode.js web clip
+# path). Not needed to render projects. After installing, run:
+#   python -m playwright install chromium
+# See tools/web/README.md.
+playwright==1.66.0
