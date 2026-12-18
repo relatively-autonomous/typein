@@ -87,6 +87,16 @@ cannot express. It is outside the render path: install and usage live in
 [`tools/web/README.md`](../tools/web/README.md), and the finished file is listed
 in `[assembly] pieces` like any other clip. Keep `TOTAL_FRAMES` pulse-sized.
 
+For animated GIF inserts, `tools/web/gif_sketch.js` is a small configurable
+renderer: pre-decode the GIF to PNG frames plus per-frame durations under
+`media/tmp/`, point a tiny HTML page at it via `window.GIF_SKETCH`, and render
+with `ascii_clip_web.py`. It defaults to a colored 160×90 block mosaic and
+supports `retro: true` for a Game Boy/DMG look — glyph ramp, Bayer dithering,
+4-tone green palette, and CRT scanlines/vignette. Frame selection is
+indexed by the GIF's own delays (looped), so the clip stays deterministic and
+beat-sized; see [`tools/web/README.md`](../tools/web/README.md) for the
+extraction snippet and example config.
+
 ## Manim diagrams
 
 `CueScene` alternates type-in screens with diagram cues. A cue is a line

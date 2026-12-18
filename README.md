@@ -58,7 +58,9 @@ $PY -m typein check projects/my-essay
 A project can add a convenience wrapper named `render_<name>.sh`.
 
 Optional web-sketched clips (textmode.js rendered through headless Chromium) are
-produced outside the render path by `tools/ascii_clip_web.py`; see
+produced outside the render path by `tools/ascii_clip_web.py`; this includes an
+animated-GIF pipeline (`tools/web/gif_sketch.js`) with a block-mosaic default
+and a Game Boy/DMG retro glyph mode. See
 [tools/web/README.md](tools/web/README.md).
 
 ## Repository layout
