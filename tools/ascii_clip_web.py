@@ -2,8 +2,8 @@
 """Render a textmode.js sketch to MP4 -- the optional web clip path.
 
     ./.mamba/envs/.menv/bin/python tools/ascii_clip_web.py \
-        --page tools/web/legal_semantics.html \
-        --out media/ascii/legal_semantics_explode.mp4
+        --page tools/web/sketch.html \
+        --out media/ascii/clip.mp4
 
 The page must expose ``window.TOTAL_FRAMES`` and ``window.renderFrame(i)``, and
 set ``window.__ready = true`` once fonts and setup are done.  Each frame is

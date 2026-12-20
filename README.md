@@ -43,6 +43,9 @@ python -m typein check  projects/my-essay
 python -m typein render projects/my-essay
 ```
 
+`projects/` is gitignored: video content stays local, and this repository holds
+the reusable engine, tools, and generic documentation.
+
 Manim's pieces go to `media/videos/<scene>/1080p30/`; the assembled master
 goes to `media/videos/<project>/`. The silent master is `<Name>.mp4`; the final
 video is `<Name>-music.mp4`.
@@ -67,8 +70,8 @@ and a Game Boy/DMG retro glyph mode. See
 
 ```
 typein/            the engine (see below)
-projects/          one directory per video; common/ holds shared modules
-tools/             measure_tempo, ascii_clip, ascii_clip_web (optional), youtube_description
+projects/          local-only video projects (gitignored)
+tools/             measure_tempo, ascii_clip, ascii_clip_web (optional), pdf_extract, youtube_description
 fonts/             Press Start 2P, Pixelify Sans, DejaVu Sans Mono
 vendor/            asciimatics, pyfiglet, wcwidth, terminaltexteffects (MIT)
 docs/              guides: scripting, timing, segments, internals
@@ -94,10 +97,12 @@ The engine:
 - [Writing a script](docs/writing-a-script.md)
 - [Timing and audio](docs/timing-and-audio.md)
 - [Segments](docs/segments.md)
+- [PDF extraction](docs/pdf-extraction.md)
 - [Internals](docs/internals.md)
 
 ## Licence
 
-MIT for the engine and the projects. Bundled fonts and libraries keep their own
-licences — see [CREDITS.md](CREDITS.md). The music is not distributed with the
-repo; each project expects the track named in its `project.toml`.
+MIT for the engine. Bundled fonts and libraries keep their own licences — see
+[CREDITS.md](CREDITS.md). Project content, renders, and music are kept local and
+are not distributed with the repository; each local `project.toml` names the
+track it expects.

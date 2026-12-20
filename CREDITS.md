@@ -2,19 +2,9 @@
 
 ## Music
 
-The projects in this repository were cut to these tracks. **The audio files are
-not in this repository**; the `project.toml` of each project names the file it
-expects in `media/audios/`.
-
-- **"Investigations"** — Kevin MacLeod (incompetech.com), licensed under
-  Creative Commons: By Attribution 4.0.
-  <http://creativecommons.org/licenses/by/4.0/>
-  A 95 BPM bed.
-- **"RetroFuture-Clean"** — via chosic.com. A 91 BPM beat / 182 BPM pulse bed.
-  Check the track's own licence before redistributing it.
-
-Attribution belongs in the video description; a project's `description.txt` can
-hold the required credit in its template.
+The video projects and their audio files are not in this repository. Each
+local `project.toml` names the track it expects in `media/audios/`; the track's
+own licence and required attribution belong in that video's description.
 
 ## Fonts
 

@@ -97,6 +97,13 @@ indexed by the GIF's own delays (looped), so the clip stays deterministic and
 beat-sized; see [`tools/web/README.md`](../tools/web/README.md) for the
 extraction snippet and example config.
 
+## Source PDFs
+
+Text, tables, figures and curated LaTeX from a source report can be pulled
+into a project with `tools/pdf_extract.py`; equations use the `Equation`
+helper in `typein/equations.py` to isolate and highlight named parts. See
+[PDF extraction](pdf-extraction.md).
+
 ## Manim diagrams
 
 `CueScene` alternates type-in screens with diagram cues. A cue is a line

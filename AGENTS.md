@@ -32,7 +32,7 @@ redo only fitting/audio.
 ```
 typein/          engine: config, style, text, pacing, scene, board,
                  assembly, audio, cli, ascii_stage, pixel_text
-projects/        one directory per video; common/ holds shared modules
+projects/        local-only video projects (gitignored)
 tools/           measure_tempo, ascii_clip, ascii_clip_web (optional), youtube_description;
                  web/ holds the optional textmode.js clip path (not imported by render)
 fonts/ vendor/   bundled assets (vendored libs are MIT; see CREDITS.md)
@@ -50,3 +50,6 @@ media/           gitignored: renders, audio, images, partial caches
 5. Do not delete `partial_movie_files/`; a cold full render is hours.
 6. Re-run `typein chapters` after any render that changes timing.
 7. `typein check` is the gate: `scaled 0`, rows ≤ 4, `0 missing` cues.
+8. Keep the repository project-agnostic: never commit `projects/`, `render_*.sh`,
+   `docs/posters/`, or project-specific sketches. They are gitignored and stay
+   local.

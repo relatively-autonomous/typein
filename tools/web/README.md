@@ -16,7 +16,7 @@ tools/web/
   probe.py     install canary -> media/tmp/probe.png
   package.json pinned textmode.js + textmode.export.js
   gif_sketch.js configurable animated-GIF -> textmode clip renderer
-  *.html/*.js  sketches; examples: legal_semantics, puke_gif, tender_bar, mike_hitt
+  *.html/*.js  local sketches (gitignored; probe.html and gif_sketch.js are tracked)
 ```
 
 ## Install
@@ -62,9 +62,9 @@ the repo cares.
 
 ```bash
 ./.mamba/envs/.menv/bin/python tools/ascii_clip_web.py \
-    --page tools/web/legal_semantics.html \
-    --out media/ascii/legal_semantics_explode.mp4 \
-    --frames-dir media/tmp/legal --still media/tmp/legal.png
+    --page tools/web/sketch.html \
+    --out media/ascii/clip.mp4 \
+    --frames-dir media/tmp/clip --still media/tmp/clip.png
 ```
 
 The page must expose:
@@ -138,22 +138,21 @@ picks the GIF frame by elapsed time modulo the summed `durations`:
   CRT scanline/vignette overlay. Rendering is still cell-by-cell textmode and
   frame-indexed.
 
-Keep the source GIF and extracted frames under `media/` (gitignored); only the
-page/sketch configuration belongs in the repo. Check the GIF's licence before
-publishing. `projects/puke-experiment/` is a working example (three GIFs,
-silent, with an image still).
+Keep the source GIF, extracted frames, and page/sketch configuration local and
+gitignored; only the generic renderer is committed. Check the GIF's licence
+before publishing.
 
 ## Gotchas
 
 - **Grid cells come from the font/tileset, not from `cols`/`rows`.** Setting
   `grid.cols` only changes how many cells there are; a font cell is ~8×15
   (2:1). For square pixels, load a 12×12 solid tile as a tileset — see
-  `legal_semantics.js`.
+  `gif_sketch.js`.
 - **`t.grid` is undefined until `t.setup()` runs.** Do grid setup inside the
   callback and resolve a promise from it.
 - **Wait out the loading overlay.** It fades on wall time after setup; capture
-  before that and frames 0..n contain the `textmode.js` branding tag. The
-  example waits 900 ms.
+  before that and frames 0..n contain the `textmode.js` branding tag. Wait
+  900 ms after setup before capturing.
 - **`noLoop()` + `redraw(1)`** per frame is the deterministic path. Do not rely
   on `deltaTime()`.
 - Node 22 works even though `textmode.js` declares `node >= 24`; the npm warning

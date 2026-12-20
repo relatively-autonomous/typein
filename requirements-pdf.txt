@@ -1,0 +1,4 @@
+# Optional dependency for tools/pdf_extract.py.
+# LaTeX equations in Manim additionally need `latex` + `dvisvgm` on PATH
+# (a TinyTeX install is enough; see docs/pdf-extraction.md).
+pymupdf>=1.24
