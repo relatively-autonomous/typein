@@ -98,17 +98,23 @@ including a trailing punctuation mark on the last word, before the DP wrap.
    stamp (hash of its text + pacing values) and mtime against the scene file;
    render missing pieces with `manim <scene.py> <Class>` from the repo root.
 2. `expand` — resolve `pieces` into `Piece` objects; `stills` expands to one
-   clip per image.
+   clip per image, and `gif` entries carry their source file and whole-beat
+   length.
 3. `fit_plan` — walk the pieces, count pulses (`round(frames / (fps×beat))`,
-   or `pulses` per still), and compute the cumulative `want` for each.
+   `pulses` per still, or the declared `beats` per GIF), and compute the
+   cumulative `want` for each.
 4. `render_stills` — generate the zoom clips at exactly `want` frames.
-5. `fit_pieces` — trim with `trim=end_frame=…` or pad with
+5. `render_gifs` — loop each source GIF directly with ffmpeg (fit inside the
+   safe box, centred on black), fade it, and render exactly `want` frames at
+   the project frame rate. No browser or textmode path is involved.
+6. `fit_pieces` — trim with `trim=end_frame=…` or pad with
    `tpad=stop_mode=clone`, both at CRF 18; write a concat list; concat with
    `-c copy`, falling back to one re-encode if the streams do not match.
-6. `audio.mux` — call `build_audio.sh` with the project's values.
+7. `audio.mux` — call `build_audio.sh` with the project's values.
 
 The master is written to `[assembly] master`; pieces are written to
-`[render] scene_dir`, stills to `[assembly.stills] out`.
+`[render] scene_dir`, stills to `[assembly.stills] out`, and GIF clips to
+`[assembly.gif] out` (default `<scene_dir>/../gifs`).
 
 ## Reference numbers
 

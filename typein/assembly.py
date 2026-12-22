@@ -1,9 +1,9 @@
 """Put a video together: fit every piece to the beat grid, concat, mux.
 
 A project is an ordered list of pieces: rendered type-in scenes, ASCII clips,
-generated stills, and a reusable tail (the closing card).  Each piece is fitted
-so that the cumulative length of the video is an exact whole number of beats at
-that piece's tempo:
+animated GIF inserts, generated stills, and a reusable tail (the closing card).
+Each piece is fitted so that the cumulative length of the video is an exact
+whole number of beats at that piece's tempo:
 
     want = round(cumulative_beats_after * fps) - round(cumulative_beats_before * fps)
 
@@ -64,6 +64,8 @@ class Piece:
     label: str
     want: int = 0
     tail: bool = False
+    source: Path | None = None   # GIF input, when this is a gif piece
+    beats: int = 0               # explicit whole-beat length for gif pieces
 
 
 def _scene_piece(project: Project, name: str, bpm: float) -> Piece:
@@ -74,8 +76,10 @@ def expand(project: Project) -> list[Piece]:
     """Resolve the project's piece list into concrete files."""
     data = project.data["assembly"]
     stills = data.get("stills") or {}
+    gif = data.get("gif") or {}
     pieces: list[Piece] = []
     still_index = 0
+    gif_index = 0
     for entry in data.get("pieces", []):
         bpm = float(entry.get("bpm", project.data["timing"]["bpm"]))
         if "scene" in entry:
@@ -91,6 +95,21 @@ def expand(project: Project) -> list[Piece]:
                 base = project.rel(out) if out else project.work_dir.parent / "stills"
                 path = base / f"{project.slug}-{still_index:02d}.mp4"
                 pieces.append(Piece(path, bpm, f"still:{still_index}"))
+        elif "gif" in entry:
+            gif_index += 1
+            beats = int(entry.get("beats", 0))
+            if beats <= 0:
+                raise ValueError(f"gif piece needs whole beats > 0: {entry!r}")
+            if bpm <= 0:
+                raise ValueError(f"gif piece needs a positive bpm: {entry!r}")
+            source = project.rel(entry["gif"])
+            out = gif.get("out")
+            base = project.rel(out) if out else project.work_dir.parent / "gifs"
+            path = base / f"{project.slug}-gif-{gif_index:02d}.mp4"
+            pieces.append(Piece(
+                path, bpm, f"gif:{source.name}",
+                source=source, beats=beats,
+            ))
         else:
             raise ValueError(f"unknown piece entry: {entry!r}")
     return pieces
@@ -103,13 +122,21 @@ def fit_plan(project: Project, pieces: list[Piece]) -> float:
     for piece in pieces:
         if piece.tail:
             continue
-        if not piece.path.exists() and not piece.label.startswith("still"):
+        is_still = piece.label.startswith("still")
+        is_gif = piece.label.startswith("gif")
+        if is_gif:
+            if piece.source is None or not piece.source.exists():
+                raise FileNotFoundError(f"missing gif source: {piece.source}")
+        elif not is_still and not piece.path.exists():
             raise FileNotFoundError(f"missing piece: {piece.path}")
         beat = beat_seconds(piece.bpm)
-        cur = probe_frames(piece.path) if piece.path.exists() else 0
-        pulses = max(1, awk_round(cur / (fps * beat))) if cur else 0
-        if piece.label.startswith("still"):
+        if is_gif:
+            pulses = piece.beats
+        elif is_still:
             pulses = int(project.data["assembly"]["stills"].get("pulses", 15))
+        else:
+            cur = probe_frames(piece.path)
+            pulses = max(1, awk_round(cur / (fps * beat))) if cur else 0
         before = cumulative
         cumulative += pulses * beat
         piece.want = max(1, awk_round(cumulative * fps) - awk_round(before * fps))
@@ -147,6 +174,53 @@ def render_stills(project: Project, pieces: list[Piece]) -> None:
             "-pix_fmt", "yuv420p", str(piece.path),
         ])
         print(f"  still   {piece.path.name} ({n} frames)")
+
+
+# --- animated GIFs -----------------------------------------------------------
+def render_gifs(project: Project, pieces: list[Piece]) -> None:
+    """Render GIF inserts as plain, full-colour animation on the fitted grid.
+
+    The source GIF is looped to fill the piece, scaled to fit the shared
+    1764x992 safe box, centred on black and encoded at the project frame rate.
+    No browser, textmode grid or ASCII effect is involved.
+    """
+    gif = project.data["assembly"].get("gif") or {}
+    gif_pieces = [p for p in pieces if p.label.startswith("gif")]
+    if not gif_pieces:
+        return
+    fps = int(project.data["project"]["fps"])
+    box_w = int(gif.get("max_w", 1764))
+    box_h = int(gif.get("max_h", 992))
+    fade = float(gif.get("fade", 0.13))
+    for piece in gif_pieces:
+        if piece.source is None:
+            raise ValueError(f"gif piece has no source: {piece.label}")
+        n = piece.want
+        fades = ""
+        if fade > 0:
+            fade_s = min(fade, n / (2 * fps))
+            fade_start = n / fps - fade_s
+            fades = (
+                f",fade=t=in:st=0:d={fade_s:.4f}"
+                f",fade=t=out:st={fade_start:.4f}:d={fade_s:.4f}"
+            )
+        graph = (
+            f"[0:v]fps={fps},"
+            f"scale={box_w}:{box_h}:force_original_aspect_ratio=decrease:"
+            f"flags=lanczos,format=rgba[fg];"
+            f"color=c=black:s=1920x1080:r={fps}[bg];"
+            f"[bg][fg]overlay=x=(W-w)/2:y=(H-h)/2,format=yuv420p{fades}[v]"
+        )
+        piece.path.parent.mkdir(parents=True, exist_ok=True)
+        run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-stream_loop", "-1", "-i", str(piece.source),
+            "-filter_complex", graph, "-map", "[v]",
+            "-frames:v", str(n), "-an",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-pix_fmt", "yuv420p", "-r", str(fps), str(piece.path),
+        ])
+        print(f"  gif     {piece.path.name} ({n} frames)")
 
 
 # --- render the type-in scenes ----------------------------------------------
@@ -279,6 +353,7 @@ def build(project: Project, force: bool = False, skip_scenes: bool = False) -> P
         )
     fit_plan(project, pieces)
     render_stills(project, pieces)
+    render_gifs(project, pieces)
     out_dir = project.master.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     master = fit_pieces(project, pieces, out_dir)

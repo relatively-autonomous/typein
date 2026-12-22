@@ -5,8 +5,8 @@
 Write the essay as one line per screen. Give it a music track. `typein` types the
 text out at a fixed character rate in a pixel font, cuts every screen on the
 track's beat grid, and interleaves generated segments — ASCII animation, Manim
-diagrams, terminal-effect intros, stills. The output is a 1080p30 master whose
-picture and sound sit on the same grid.
+diagrams, terminal-effect intros, stills, and plain animated-GIF inserts. The
+output is a 1080p30 master whose picture and sound sit on the same grid.
 
 The engine is the reusable part. Each video is a project directory: a script, a
 `project.toml`, and (if it needs diagrams) a scene module.
@@ -24,9 +24,10 @@ The engine is the reusable part. Each video is a project directory: a script, a
    row counts, any screen that had to auto-shrink, phrase counts, and missing
    diagram cues. It takes seconds; a bad screen takes minutes to find otherwise.
 5. **Render** — `python -m typein render projects/<slug>`. Missing type-in
-   pieces are rendered (each with its own cache), every piece is fitted to the
-   cumulative beat grid, the pieces are concatenated, and the music bed is
-   looped/spliced and muxed with a tail fade matched to the closing card.
+   pieces are rendered (each with its own cache), GIF inserts are rendered
+   directly from their source files as plain animation, every piece is fitted
+   to the cumulative beat grid, the pieces are concatenated, and the music bed
+   is looped/spliced and muxed with a tail fade matched to the closing card.
 6. **Publish** — `python -m typein chapters projects/<slug>` measures the cuts
    from the rendered video and writes the YouTube description.
 
@@ -60,11 +61,16 @@ $PY -m typein check projects/my-essay
 
 A project can add a convenience wrapper named `render_<name>.sh`.
 
+Animated GIFs are native inserts, not textmode or ASCII effects. Add a `gif`
+entry with a whole-beat length to `[assembly] pieces`; the engine loops the real
+GIF, preserves its colours and aspect ratio, centres it on black and fits the
+output to the beat grid. See
+[Segments](docs/segments.md#animated-gifs) for the syntax.
+
 Optional web-sketched clips (textmode.js rendered through headless Chromium) are
-produced outside the render path by `tools/ascii_clip_web.py`; this includes an
-animated-GIF pipeline (`tools/web/gif_sketch.js`) with a block-mosaic default
-and a Game Boy/DMG retro glyph mode. See
-[tools/web/README.md](tools/web/README.md).
+for effects the terminal raster cannot express, such as layers, shaders or a
+pixel/tileset look. They are produced outside the render path by
+`tools/ascii_clip_web.py`; see [tools/web/README.md](tools/web/README.md).
 
 ## Repository layout
 

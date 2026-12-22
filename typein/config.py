@@ -61,6 +61,7 @@ DEFAULTS: dict = {
         "master": "",
         "pieces": [],
         "stills": {},
+        "gif": {},
     },
 }
 

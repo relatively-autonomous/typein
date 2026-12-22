@@ -12,4 +12,3 @@ docs/posters/
 tools/web/*.html
 !/tools/web/probe.html
 tools/web/*.js
-!/tools/web/gif_sketch.js
